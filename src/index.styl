@@ -6,3 +6,11 @@
   .m-view { display: none!important }
 *[ld=content] { white-space: pre-wrap; word-break: break-word; overflow-wrap: break-word; }
 :scope.disabled { display: none!important }
+// controls for composing ( `cps-*` in widgets ), shown only when composing in a composer host
+.cps-ctrl { display: none }
+.cps-remove { display: none }
+.cps-add { display: none }
+.cps.cps-composing
+  .cps-ctrl { display: block }
+  .cps-remove { display: inline-block }
+  .cps-add { display: inline-block }

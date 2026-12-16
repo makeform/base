@@ -5,8 +5,6 @@ module.exports =
     * name: "proxise"
     * name: "ldview"
     * name: "@plotdb/form"
-    * name: \@grantdash/composer
-    * name: \@grantdash/composer, path: \index.min.css, type: \css
     ]
     i18n:
       # TODO i18n for `required` should be provided from @plotdb/form.
@@ -19,12 +17,21 @@ module.exports =
         "Sample Title": "範例標題"
         "Sample Description": "用來增加額外說明的範例描述文字"
   interface: -> @widget
-  init: ({root, data = {}, ctx, pubsub, i18n, t, host}) ->
-    {form,composer} = ctx
+  init: ({root, data = {}, ctx, pubsub, i18n, t, host, manager}) ->
+    {form} = ctx
     if data.i18n => i18n.addResourceBundles data.i18n
     data.{}config
+    # host interface. with a composer host, it's the interface of the host, so composer is not loaded
+    # again here ( a dependency of composer here is always loaded in its own version, not the host's ).
+    # without a host ( used outside composer ), load composer only for its standalone interface.
+    # synchronous with a host, since callers may use the interface ( `@widget` ) right after attaching.
+    # the dummy host ( for sample blocks ) gets data by the `get` here, as composer does.
     pubsub.on \init, (opt = {}) ~>
-      hitf = opt.mod.hitf = composer {i18n, host, get: ~> data}
+      if host => return setup opt, ((h = host.interface!) <<< (if h?dummy?! => {get: ~> data} else {}))
+      manager.rescope.load [{name: \@grantdash/composer, path: \index.min.js}]
+        .then (c = {}) ~> setup opt, c.composer {i18n, get: ~> data}
+    setup = (opt, hitf) ~>
+      opt.mod.hitf = hitf
       @client = ->
         render: ->
         sample: ~>

@@ -1,5 +1,13 @@
 # Change Logs
 
+## v2.1.0
+
+ - don't depend on `@grantdash/composer`: it was always loaded in its own version ( main ), not the host's.
+   - with a composer host, use the interface of the host.
+   - without a host, load composer's `index.min.js` on demand for its standalone interface.
+ - include the `cps-*` styles ( from composer's `index.min.css` ) directly.
+
+
 ## v2.0.2
 
  - move `@plotdb/srcbuild` to devDependencies
